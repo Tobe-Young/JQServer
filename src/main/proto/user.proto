@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package jq.sync;
+
+option java_package = "com.jq.proto";
+option java_multiple_files = true;
+option csharp_namespace = "Jq.Sync.Proto";
+
+enum MsgId {
+  MSG_UNSPECIFIED   = 0;
+  MSG_AUTH          = 1;
+  MSG_JOIN_ROOM     = 2;
+  MSG_LEAVE_ROOM    = 3;
+  MSG_PLAYER_INFO   = 4;
+  MSG_TRANSFORM     = 5;
+  MSG_BULK_TRANSFORMS = 6;
+  MSG_ROOM_SNAPSHOT = 7;
+  MSG_PING          = 8;
+  MSG_PONG          = 9;
+  MSG_ACK           = 10;
+  MSG_ERROR         = 11;
+}
+
+message Vector3 {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+}
+
+message Quaternion {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+  float w = 4;
+}
+
+message TransformState {
+  Vector3    position   = 1;
+  Quaternion rotation   = 2;
+  Vector3    velocity   = 3;   // 可选
+  uint64     tick       = 4;   // 逻辑帧编号
+  double     timestamp  = 5;   // unix 秒
+}
+
+message PlayerInfo {
+  int64 player_id    = 1;     // UUID/String
+  string display_name = 2;
+  string avatar       = 3;     // 头像/外观 id
+}
+
+message Auth {
+  string token     = 1;
+  int64 player_id = 2;
+}
+
+message JoinRoom {
+  int32  room_id = 1;
+  PlayerInfo info    = 2;
+}
+
+message LeaveRoom {
+  int32 room_id  = 1;
+  int64 player_id = 2;
+}
+
+message TransformUpdate {
+  int32         room_id   = 1;
+  int64         player_id = 2;
+  TransformState state     = 3;
+}
+
+message BulkTransformUpdate {
+  int32    room_id = 1;
+  repeated TransformUpdate updates = 2;
+}
+
+message RoomSnapshot {
+  int32                   room_id   = 1;
+  repeated PlayerInfo      players   = 2;
+  repeated TransformUpdate transforms = 3;
+}
+
+message Ack {
+  uint32 code    = 1;  // 0=ok
+  string message = 2;
+}
+
+message Error {
+  uint32 code    = 1;
+  string message = 2;
+}
+
+message Ping {
+  uint64 nonce       = 1;
+  double client_time = 2;
+}
+
+message Pong {
+  uint64 nonce       = 1;
+  double server_time = 2;
+}
